@@ -1,0 +1,86 @@
+{
+  "theme": "dark",
+  "archetype": "Swiss & High-Contrast (Adapted for Dark Mode)",
+  "emotional_tone": "Professional, authoritative, sleek, efficient, premium tech",
+  "colors": {
+    "background_base": "#0B1120",
+    "background_surface": "#131B2F",
+    "background_surface_elevated": "#1E293B",
+    "primary_brand": "#3B82F6",
+    "primary_brand_hover": "#2563EB",
+    "accent_silver": "#94A3B8",
+    "text_primary": "#F8FAFC",
+    "text_secondary": "#94A3B8",
+    "border_subtle": "#1E293B",
+    "border_focus": "#3B82F6",
+    "status_pending": "#F59E0B",
+    "status_accepted": "#10B981",
+    "status_rejected": "#EF4444",
+    "status_not_done": "#64748B"
+  },
+  "typography": {
+    "heading_font": "Outfit",
+    "body_font": "Manrope",
+    "sizes": {
+      "h1": "text-4xl tracking-tight font-bold",
+      "h2": "text-2xl tracking-tight font-semibold",
+      "h3": "text-xl font-medium",
+      "body": "text-sm",
+      "small_labels": "text-xs tracking-[0.2em] uppercase"
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "Dense grid for data clarity, generous padding for forms. Cardless aesthetic where possible.",
+    "container_padding": "p-8 md:p-12",
+    "dashboard_grid": "grid-cols-1 md:grid-cols-3 gap-6",
+    "table_spacing": "py-3 px-4"
+  },
+  "component_guidelines": {
+    "buttons": "Flat background, solid primary brand color, text-white. Hover state: slightly lighter or darker blue. Minimal border radius (rounded-md or rounded-sm).",
+    "cards": "Flat background_surface, 1px subtle border (#1E293B), no drop shadow (to prevent glowing mud). Use rounded-lg.",
+    "inputs": "Shadcn UI Form inputs. background_base, 1px border border_subtle. Focus state: ring-2 ring-primary_brand.",
+    "tables": "Row-based separator borders (border-b border_subtle). Header text should be text-xs tracking-wider uppercase text_secondary.",
+    "modals": "Backdrop blur (backdrop-blur-xl bg-black/60). Modal surface: background_surface with 1px border_subtle.",
+    "navigation": "Sidebar with navigation links, logo at the top. Active link marked with primary_brand background or left border.",
+    "badges": "For status indicators. Subtle background (e.g., bg-emerald-500/10) with solid text (text-emerald-500) and 1px border (border-emerald-500/20)."
+  },
+  "motion_and_interactions": {
+    "hover_states": "Buttons and links must explicitly set hover text and background colors. Add transition-colors duration-200.",
+    "table_rows": "On hover, bg-[#1E293B]/50.",
+    "modals": "Fade in and slight scale up (Framer motion or pure CSS transitions)."
+  },
+  "media": {
+    "image_urls": {
+      "brand_logo": {
+        "url": "https://customer-assets.emergentagent.com/job_e6702457-2b39-4d3c-9ff6-2e7147ea3dc3/artifacts/0emt0xcp_Logo%20LUVA%20final%20sin%20margenes.png",
+        "description": "LUVA company logo - Blue and silver-gray gradient L-U-V-A on black background. Use in Login screen header, main sidebar/navbar, and the final PDF print preview."
+      },
+      "login_background": {
+        "url": "https://images.unsplash.com/photo-1597773150796-e5c14ebecbf5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwxfHxkYXJrJTIwYWJzdHJhY3R8ZW58MHx8fGJsdWV8MTc3Njc3ODAyNnww&ixlib=rb-4.1.0&q=85",
+        "description": "Dark blue and black abstract painting. Use as the background image for the login screen. Apply a bg-black/60 overlay to ensure login form readability."
+      }
+    }
+  },
+  "specific_page_instructions": {
+    "login": "Split screen or centered card. Use 'login_background' as the full page background with an overlay (e.g., bg-black/60). The login card should be solid background_surface with the LUVA logo at the top center.",
+    "dashboard": "Top level metrics or actions. Display 3 main action cards: 'Crear nuevo presupuesto', 'Ver presupuestos realizados', 'Alta de cliente'. Cards should be distinct, maybe using a subtle glowing gradient border (Tracing Beam style) or just strong primary brand accents.",
+    "client_management": "Simple CRUD list using Shadcn table. Form fields: Nombre de empresa, CUIT, Dirección, Teléfono. Include a search/filter bar.",
+    "quote_creation": "A structured dense form. Top section: Select Client (Dropdown). Middle section: Dynamic list of items (Description, Qty, Unit Price, Total = Qty*Price). Add Item button. Bottom section: Discount (Description + Percentage input), Subtotal, Total calculation. Use Shadcn Form, Select, Input. Make the Total prominent (text-2xl or text-3xl).",
+    "quote_preview_and_print": "A view that closely resembles an A4 paper (white or light gray background ONLY for the PDF preview area, even in dark mode) so the user sees exactly what will be printed. Include the LUVA logo at the top left/right. Include an 'Imprimir a PDF' or 'Descargar PDF' button.",
+    "quote_history": "List of all created quotes. Columns: Date, Client, Total, Status. Statuses: Pendiente, Aceptado, Rechazado, No realizado. Use visual badges for status. Row actions: Edit, View.",
+    "admin_users": "A simple list and 'Add User' modal to add new team members."
+  },
+  "testing": {
+    "attributes": "All interactive and key informational elements MUST include a data-testid attribute in kebab-case. Example: data-testid='login-submit-button', data-testid='add-item-button', data-testid='client-selector'."
+  },
+  "instructions_to_main_agent": [
+    "Use Tailwind CSS for all styling, avoid raw CSS.",
+    "Build Shadcn components using the CLI and customize their classes in the generated files to match the colors and spacing specified here.",
+    "Install and use 'lucide-react' or '@phosphor-icons/react' for icons. (e.g. Plus, Trash, FileText, Users, Printer).",
+    "For the PDF generation, consider using a library like 'react-to-print' or 'jspdf' coupled with 'html2canvas', or native window.print() with proper print CSS media queries.",
+    "Ensure the PDF preview explicitly sets text colors to black/dark gray and background to white for printing purposes, overriding the global dark theme.",
+    "Since this is an internal dashboard, prioritize function and data density over excessive scroll-triggered animations. Use subtle hover and focus states.",
+    "Use a dark theme by default across the app to match the LUVA brand identity requested by the user.",
+    "Make sure to use standard React (.js or .jsx) files as requested in the problem statement constraints."
+  ]
+}

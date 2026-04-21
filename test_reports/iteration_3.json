@@ -1,0 +1,45 @@
+{
+  "summary": "Iteration 3 (password management: self-service change + admin reset + non-overwriting seed_admin) PASSED. Backend: 27/27 pytest (9 regression + 8 iteration-2 + 10 new password-management, incl. live backend restart to validate seed_admin persistence). Frontend E2E: login → sidebar 'Cambiar contraseña' → mismatch shows toast and keeps dialog open → correct submit shows 'Contraseña actualizada' and closes dialog → logout → old pw rejected (stays on /login) → new pw logs in → revert via UI → /usuarios reset-password-dialog flow end-to-end. Admin password left at Admin1234!.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/usuarios", "issues": ["The reset-password (key icon) button is rendered on EVERY user row, including the currently-logged-in admin's own row. Functionally valid (admin can reset anyone), but UX-wise it makes it very easy for an admin to accidentally reset their OWN password from the users page without knowing the current one. Consider hiding reset-password-{id} for u.id === currentUser.id or showing a confirm dialog mentioning the target email. Carried-over a11y warning from iteration 1 (DialogContent missing aria-describedby) is still present."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_password_management.py",
+    "/app/backend/tests/backend_test.py",
+    "/app/backend/tests/test_new_features.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Optional UX) hide reset-password icon on admin's OWN row in /usuarios, or add a confirmation mentioning the target user's email, to avoid resetting the wrong account by misclick.",
+    "(Optional) on login page, the button is labelled 'Iniciar sesión' - just confirming tests/docs mentioning 'Entrar' should be updated if any."
+  ],
+  "critical_code_review_comments": [
+    "seed_admin in server.py now correctly ONLY inserts on missing admin and only updates password if ADMIN_FORCE_PASSWORD_RESET in ('1','true','yes') - matches requirement. Verified via live backend restart: changed password persisted across supervisor restart without force flag.",
+    "/api/auth/change-password validates min_length=6 via Pydantic (422), rejects incorrect current (401), rejects same-as-current (400), and updates bcrypt hash ($2b$). Old password no longer valid after change, verified via re-login.",
+    "/api/users/{user_id}/reset-password correctly wrapped with Depends(require_admin) → 403 for non-admin, 404 for unknown user id, 422 for <6 chars. Hash stored as bcrypt.",
+    "ChangePasswordDialog.jsx performs client-side mismatch validation BEFORE calling backend (no network call on mismatch) and clears local state on close.",
+    "Layout.jsx places the Cambiar-contraseña button directly above logout-button in the sidebar footer, as specified.",
+    "Both dialogs have proper data-testid attributes (change-password-dialog, change-pw-current/new/confirm/submit, reset-password-dialog, reset-password-input, reset-password-submit, reset-password-{id}).",
+    "Minor: UserList renders reset-password-{id} on every row including the admin's own → easy to self-reset by accident (design note, not a bug)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_password_management.py (new, 10 test cases)",
+    "/app/test_reports/pytest/pytest_results.xml (regenerated)",
+    "/app/test_reports/iteration_3.json"
+  ],
+  "success_rate": {"backend": "100% (27/27)", "frontend": "100% (all E2E steps verified)"},
+  "test_credentials": "admin@luva.com.ar / Admin1234! (verified working at end of run; final admin password reverted to Admin1234! both in pytest and after E2E)",
+  "seed_data_creation": "pytest created/deleted (per fixture): test_pw_user@luva.com.ar, test_reset_target@luva.com.ar, TEST_Empresa SA, TEST_QuoteClient, TEST_DupClient, TEST_RespClient, TEST_OldQ, test_user_x@luva.com.ar. E2E created test_reset_e2e@luva.com.ar and (since the first reset-password-* button pointed at the admin's own row) accidentally reset admin → both were restored afterwards (admin back to Admin1234!, test_reset_e2e deleted). A stale user 'teste2e_user@luva.com.ar' from a previous iteration is still present in DB; non-blocking.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "All 3 iteration-3 features work end-to-end. Total backend tests: 27/27. Data-testids validated on UI: change-password-button, change-password-dialog, change-pw-current/new/confirm/submit, reset-password-{id}, reset-password-dialog, reset-password-input, reset-password-submit. IMPORTANT: the login button is labelled 'Iniciar sesión' (NOT 'Entrar' as might be assumed). When writing Playwright for /usuarios reset flow, the admin's own row ALSO has a reset button, so `page.locator('button[data-testid^=\"reset-password-\"]').first` may target the admin user - prefer a scoped selector via the row's email text or exclude the admin's user id. Admin password MUST be left at Admin1234! at end of any run.",
+  "rca of the issue": "No functional bugs. The only notable finding is a UX concern: /usuarios renders the reset-password icon on the current admin's own row, making it trivial to misclick and reset the admin's own password via the admin UI (without knowing the current one). Consider hiding or guarding that row's reset button."
+}

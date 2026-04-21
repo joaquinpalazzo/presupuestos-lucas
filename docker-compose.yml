@@ -1,0 +1,54 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: always
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - luva_net
+    # No exponemos el puerto al host; solo es accesible desde la red interna
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      - mongo
+    environment:
+      MONGO_URL: "mongodb://mongo:27017"
+      DB_NAME: "${DB_NAME:-luva_quotes}"
+      CORS_ORIGINS: "${FRONTEND_URL}"
+      FRONTEND_URL: "${FRONTEND_URL}"
+      JWT_SECRET: "${JWT_SECRET}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD}"
+      COMPANY_NAME: "${COMPANY_NAME:-LUVA}"
+      COMPANY_CUIT: "${COMPANY_CUIT}"
+      COMPANY_ADDRESS: "${COMPANY_ADDRESS}"
+      COMPANY_PHONE: "${COMPANY_PHONE}"
+      COMPANY_EMAIL: "${COMPANY_EMAIL}"
+    networks:
+      - luva_net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      # Exponé el puerto 80 al host. Si ya usás Nginx/Apache en el host,
+      # cambialo a "8080:80" y proxy-pasá desde tu Nginx de borde.
+      - "${FRONTEND_PORT:-80}:80"
+    networks:
+      - luva_net
+
+networks:
+  luva_net:
+    driver: bridge
+
+volumes:
+  mongo_data:
+    driver: local
